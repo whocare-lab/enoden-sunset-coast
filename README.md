@@ -3,12 +3,24 @@
 一列兩節編組的小型郊外電車，沿湘南海岸由東往西（稲村ヶ崎 → 七里ヶ浜 → 鎌倉高校前 → 腰越 → 江ノ島）無限循環行駛，背景是夕陽下的相模灣。
 所有幾何、天空、海面、站名牌都由程式產生，不使用外部圖片、3D 模型或貼圖檔；Three.js 以 ES module 從 jsDelivr 載入固定版本 `three@0.160.0`，不需建置工具。
 
+## 立即觀看
+
+| | 連結 |
+|---|---|
+| ▶️ **互動 3D 網頁**（手機、電腦皆可；點畫面切換鏡頭，右下角開啟聲音） | **https://whocare-lab.github.io/enoden-sunset-coast/** |
+| 🎬 **24 秒直式短片**（含背景音樂與音效） | **https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-24s.mp4** |
+| 📱 **錄影模式**（1080×1920 直式畫面，可自行錄製） | https://whocare-lab.github.io/enoden-sunset-coast/?reels=1 |
+
+[![短片畫面：空拍、平交道、月台、車窗、側面跟拍](checks/stage5_video_frames.jpg)](https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-24s.mp4)
+
+> 小提醒：iPhone 若沒有聲音，請先點右下角「點一下開啟聲音」，並把音量調大；影片播放器預設靜音時，點喇叭圖示即可。
+
 ## 開啟方式
 
 | 網址參數 | 作用 |
 |---|---|
 | （無） | 一般模式：自動電影運鏡（每 6.6–8 秒切換、0.8 秒淡入淡出），點畫面切下一個鏡頭 |
-| `?reels=1` | 24 秒錄影模式：固定 1080×1920、鏡頭腳本固定，提供 `window.seek(t)` |
+| [`?reels=1`](https://whocare-lab.github.io/enoden-sunset-coast/?reels=1) | 24 秒錄影模式：固定 1080×1920、鏡頭腳本固定，提供 `window.seek(t)` |
 | `?t=秒數` | 凍結在指定時間（測試用） |
 | `?cam=side\|crossing\|platform\|aerial\|window` | 強制某個鏡頭（測試用） |
 | `?noauto=1` | 停用 fps 自動降級（測試用） |
