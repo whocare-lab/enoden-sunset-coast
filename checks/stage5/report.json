@@ -1,0 +1,34 @@
+[
+  {
+    "name": "r18_win",
+    "size": "iphone",
+    "file": "checks/stage5/r18_win_iphone.jpg",
+    "t": 18,
+    "mode": "window",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": -14,
+    "hidden": false,
+    "trainBox": null,
+    "tris": 209278,
+    "calls": 155,
+    "fade": 0
+  },
+  {
+    "name": "r18_win",
+    "size": "1080x1920",
+    "file": "checks/stage5/r18_win_1080x1920.jpg",
+    "t": 18,
+    "mode": "window",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": -14,
+    "hidden": false,
+    "trainBox": null,
+    "tris": 209278,
+    "calls": 155,
+    "fade": 0
+  }
+]

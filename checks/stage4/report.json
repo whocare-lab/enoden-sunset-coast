@@ -1,0 +1,202 @@
+[
+  {
+    "name": "side",
+    "size": "iphone",
+    "file": "checks/stage4/side_iphone.jpg",
+    "t": 108,
+    "mode": "side",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": -148,
+    "hidden": false,
+    "trainBox": {
+      "top": 325,
+      "bottom": 752,
+      "left": -1505,
+      "right": 597
+    },
+    "tris": 205322,
+    "calls": 93,
+    "fade": 0
+  },
+  {
+    "name": "crossing",
+    "size": "iphone",
+    "file": "checks/stage4/crossing_iphone.jpg",
+    "t": 80,
+    "mode": "crossing",
+    "gateUp": 0,
+    "warn": true,
+    "lamp": 1,
+    "frontX": 13.1,
+    "hidden": false,
+    "trainBox": {
+      "top": 0,
+      "bottom": 796,
+      "left": -9335,
+      "right": 386
+    },
+    "tris": 213540,
+    "calls": 245,
+    "fade": 0
+  },
+  {
+    "name": "platform",
+    "size": "iphone",
+    "file": "checks/stage4/platform_iphone.jpg",
+    "t": 88,
+    "mode": "platform",
+    "gateUp": 0.91,
+    "warn": true,
+    "lamp": 1,
+    "frontX": -13,
+    "hidden": false,
+    "trainBox": {
+      "top": 0,
+      "bottom": 844,
+      "left": 264,
+      "right": 2768
+    },
+    "tris": 212180,
+    "calls": 217,
+    "fade": 0
+  },
+  {
+    "name": "aerial",
+    "size": "iphone",
+    "file": "checks/stage4/aerial_iphone.jpg",
+    "t": 24,
+    "mode": "aerial",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": 444.2,
+    "hidden": false,
+    "trainBox": {
+      "top": 671,
+      "bottom": 844,
+      "left": 387,
+      "right": 464
+    },
+    "tris": 216116,
+    "calls": 286,
+    "fade": 0
+  },
+  {
+    "name": "window",
+    "size": "iphone",
+    "file": "checks/stage4/window_iphone.jpg",
+    "t": 101,
+    "mode": "window",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": -65.9,
+    "hidden": false,
+    "trainBox": null,
+    "tris": 207982,
+    "calls": 142,
+    "fade": 0
+  },
+  {
+    "name": "side",
+    "size": "1080x1920",
+    "file": "checks/stage4/side_1080x1920.jpg",
+    "t": 108,
+    "mode": "side",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": -148,
+    "hidden": false,
+    "trainBox": {
+      "top": 740,
+      "bottom": 1711,
+      "left": -3326,
+      "right": 1454
+    },
+    "tris": 206048,
+    "calls": 103,
+    "fade": 0
+  },
+  {
+    "name": "crossing",
+    "size": "1080x1920",
+    "file": "checks/stage4/crossing_1080x1920.jpg",
+    "t": 80,
+    "mode": "crossing",
+    "gateUp": 0,
+    "warn": true,
+    "lamp": 1,
+    "frontX": 13.1,
+    "hidden": false,
+    "trainBox": {
+      "top": 0,
+      "bottom": 1812,
+      "left": -21141,
+      "right": 974
+    },
+    "tris": 213576,
+    "calls": 247,
+    "fade": 0
+  },
+  {
+    "name": "platform",
+    "size": "1080x1920",
+    "file": "checks/stage4/platform_1080x1920.jpg",
+    "t": 88,
+    "mode": "platform",
+    "gateUp": 0.91,
+    "warn": true,
+    "lamp": 1,
+    "frontX": -13,
+    "hidden": false,
+    "trainBox": {
+      "top": 0,
+      "bottom": 1920,
+      "left": 698,
+      "right": 6394
+    },
+    "tris": 213452,
+    "calls": 220,
+    "fade": 0
+  },
+  {
+    "name": "aerial",
+    "size": "1080x1920",
+    "file": "checks/stage4/aerial_1080x1920.jpg",
+    "t": 24,
+    "mode": "aerial",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": 444.2,
+    "hidden": false,
+    "trainBox": {
+      "top": 1526,
+      "bottom": 1920,
+      "left": 976,
+      "right": 1152
+    },
+    "tris": 216554,
+    "calls": 294,
+    "fade": 0
+  },
+  {
+    "name": "window",
+    "size": "1080x1920",
+    "file": "checks/stage4/window_1080x1920.jpg",
+    "t": 101,
+    "mode": "window",
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "frontX": -65.9,
+    "hidden": false,
+    "trainBox": null,
+    "tris": 208266,
+    "calls": 143,
+    "fade": 0
+  }
+]

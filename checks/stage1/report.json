@@ -1,0 +1,102 @@
+[
+  {
+    "name": "side_a",
+    "size": "iphone",
+    "file": "checks/stage1/side_a_iphone.jpg",
+    "t": 60,
+    "frontX": 205.2,
+    "hidden": false,
+    "tris": 166140,
+    "calls": 41
+  },
+  {
+    "name": "side_b",
+    "size": "iphone",
+    "file": "checks/stage1/side_b_iphone.jpg",
+    "t": 95,
+    "frontX": -24.3,
+    "hidden": false,
+    "tris": 167036,
+    "calls": 55
+  },
+  {
+    "name": "aerial_a",
+    "size": "iphone",
+    "file": "checks/stage1/aerial_a_iphone.jpg",
+    "t": 60,
+    "frontX": 205.2,
+    "hidden": false,
+    "tris": 171034,
+    "calls": 82
+  },
+  {
+    "name": "aerial_b",
+    "size": "iphone",
+    "file": "checks/stage1/aerial_b_iphone.jpg",
+    "t": 95,
+    "frontX": -24.3,
+    "hidden": false,
+    "tris": 171034,
+    "calls": 82
+  },
+  {
+    "name": "close_a",
+    "size": "iphone",
+    "file": "checks/stage1/close_a_iphone.jpg",
+    "t": 60,
+    "frontX": 205.2,
+    "hidden": false,
+    "tris": 165724,
+    "calls": 36
+  },
+  {
+    "name": "side_a",
+    "size": "1080x1920",
+    "file": "checks/stage1/side_a_1080x1920.jpg",
+    "t": 60,
+    "frontX": 205.2,
+    "hidden": false,
+    "tris": 167400,
+    "calls": 51
+  },
+  {
+    "name": "side_b",
+    "size": "1080x1920",
+    "file": "checks/stage1/side_b_1080x1920.jpg",
+    "t": 95,
+    "frontX": -24.3,
+    "hidden": false,
+    "tris": 170024,
+    "calls": 66
+  },
+  {
+    "name": "aerial_a",
+    "size": "1080x1920",
+    "file": "checks/stage1/aerial_a_1080x1920.jpg",
+    "t": 60,
+    "frontX": 205.2,
+    "hidden": false,
+    "tris": 171034,
+    "calls": 82
+  },
+  {
+    "name": "aerial_b",
+    "size": "1080x1920",
+    "file": "checks/stage1/aerial_b_1080x1920.jpg",
+    "t": 95,
+    "frontX": -24.3,
+    "hidden": false,
+    "tris": 171034,
+    "calls": 82
+  },
+  {
+    "name": "close_a",
+    "size": "1080x1920",
+    "file": "checks/stage1/close_a_1080x1920.jpg",
+    "t": 60,
+    "frontX": 205.2,
+    "hidden": false,
+    "tris": 165724,
+    "calls": 36
+  }
+]

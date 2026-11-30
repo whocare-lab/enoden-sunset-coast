@@ -1,0 +1,62 @@
+[
+  {
+    "name": "street_wait",
+    "size": "iphone",
+    "file": "checks/stage2/street_wait_iphone.jpg",
+    "t": 80.5,
+    "gateUp": 0,
+    "warn": true,
+    "lamp": 0,
+    "tCross": 78.89,
+    "P": 188.16,
+    "frontX": 9.9,
+    "hidden": false,
+    "tris": 229156,
+    "calls": 123
+  },
+  {
+    "name": "street_go",
+    "size": "iphone",
+    "file": "checks/stage2/street_go_iphone.jpg",
+    "t": 92,
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "tCross": 78.89,
+    "P": 188.16,
+    "frontX": -15,
+    "hidden": false,
+    "tris": 227560,
+    "calls": 113
+  },
+  {
+    "name": "street_wait",
+    "size": "1080x1920",
+    "file": "checks/stage2/street_wait_1080x1920.jpg",
+    "t": 80.5,
+    "gateUp": 0,
+    "warn": true,
+    "lamp": 0,
+    "tCross": 78.89,
+    "P": 188.16,
+    "frontX": 9.9,
+    "hidden": false,
+    "tris": 229348,
+    "calls": 125
+  },
+  {
+    "name": "street_go",
+    "size": "1080x1920",
+    "file": "checks/stage2/street_go_1080x1920.jpg",
+    "t": 92,
+    "gateUp": 1,
+    "warn": false,
+    "lamp": -1,
+    "tCross": 78.89,
+    "P": 188.16,
+    "frontX": -15,
+    "hidden": false,
+    "tris": 227848,
+    "calls": 114
+  }
+]
