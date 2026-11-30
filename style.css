@@ -13,3 +13,6 @@ html, body { margin: 0; height: 100%; background: #1b1730; overflow: hidden; tou
   font: 18px -apple-system, "PingFang TC", "Hiragino Sans", sans-serif; letter-spacing: .2em; background: #1b1730; transition: opacity .8s; pointer-events: none; }
 body.reels #fps, body.reels #sound, body.clean #fps, body.clean #sound { display: none; }
 body.reels #app { inset: auto; left: 0; top: 0; width: 1080px; height: 1920px; }
+body.reels { background: #0d0b16; }
+#reelscap { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; color: #f3e2c8;
+  font: 13px/1.4 -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 12px; white-space: nowrap; }

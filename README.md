@@ -9,7 +9,7 @@
 |---|---|
 | ▶️ **互動 3D 網頁**（手機、電腦皆可；點畫面切換鏡頭，右下角開啟聲音） | **https://whocare-lab.github.io/enoden-sunset-coast/** |
 | 🎬 **24 秒直式短片**（含背景音樂與音效） | **https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-24s.mp4** |
-| 📱 **錄影模式**（1080×1920 直式畫面，可自行錄製） | https://whocare-lab.github.io/enoden-sunset-coast/?reels=1 |
+| 📱 **直式短片腳本預覽**（即時算出的 24 秒直式畫面循環播放；`scripts/record.mjs` 也用這個模式逐格錄成 MP4） | https://whocare-lab.github.io/enoden-sunset-coast/?reels=1 |
 
 [![短片畫面：空拍、平交道、月台、車窗、側面跟拍](checks/stage5_video_frames.jpg)](https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-24s.mp4)
 
@@ -20,7 +20,7 @@
 | 網址參數 | 作用 |
 |---|---|
 | （無） | 一般模式：自動電影運鏡（每 6.6–8 秒切換、0.8 秒淡入淡出），點畫面切下一個鏡頭 |
-| [`?reels=1`](https://whocare-lab.github.io/enoden-sunset-coast/?reels=1) | 24 秒錄影模式：固定 1080×1920、鏡頭腳本固定，提供 `window.seek(t)` |
+| [`?reels=1`](https://whocare-lab.github.io/enoden-sunset-coast/?reels=1) | 24 秒直式腳本：一般瀏覽器開啟時等比縮放並循環預覽；錄影腳本呼叫 `window.seek(t)` 後改為逐格輸出 1080×1920 |
 | `?t=秒數` | 凍結在指定時間（測試用） |
 | `?cam=side\|crossing\|platform\|aerial\|window` | 強制某個鏡頭（測試用） |
 | `?noauto=1` | 停用 fps 自動降級（測試用） |

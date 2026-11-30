@@ -122,7 +122,8 @@ function trainScreenBox() {
 // ---------------- 時間來源 ----------------
 const START_T = route.timeAtS(route.sAtX(330));
 let clockT0 = null, seekBase = FIXED_T ?? (REELS ? 0 : START_T), curT = seekBase;
-window.seek = (t) => { seekBase = t; clockT0 = null; curT = t; render(t); return t; };
+let reelsExternal = false; // 錄影腳本呼叫 seek 後，由外部逐格控制
+window.seek = (t) => { reelsExternal = true; reelsCap?.remove(); seekBase = t; clockT0 = null; curT = t; render(t); return t; };
 window.__enoden = {
   route, train, camera, renderer, scene, render, traffic, crossing, director,
   debugInfo: () => ({
@@ -223,8 +224,31 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 
+// 錄影模式在一般瀏覽器開啟時：直式畫面等比縮放置中，並循環預覽 24 秒腳本
+let reelsCap = null;
+function fitReels() {
+  const sc = Math.min(innerWidth / 1080, innerHeight / 1920);
+  const app = document.getElementById('app');
+  app.style.transformOrigin = '0 0';
+  app.style.transform = `translate(${(innerWidth - 1080 * sc) / 2}px, ${(innerHeight - 1920 * sc) / 2}px) scale(${sc})`;
+  if (reelsCap) reelsCap.hidden = sc > 0.999;
+}
+function reelsPreview(ts) {
+  if (reelsExternal) return;
+  if (clockT0 === null) clockT0 = ts;
+  const t = ((ts - clockT0) / 1000) % 24;
+  curT = t; render(t);
+  if (reelsCap) reelsCap.textContent = `24 秒直式短片腳本・循環預覽　0:${String(Math.floor(t)).padStart(2, '0')} / 0:24`;
+  requestAnimationFrame(reelsPreview);
+}
+
 const ld = document.getElementById('loading');
-if (REELS || FIXED_T !== null) { ld.style.display = 'none'; render(seekBase); }
+if (REELS && FIXED_T === null) {
+  ld.style.display = 'none';
+  reelsCap = document.createElement('div'); reelsCap.id = 'reelscap'; document.body.appendChild(reelsCap);
+  fitReels(); addEventListener('resize', fitReels);
+  render(0); requestAnimationFrame(reelsPreview);
+} else if (REELS || FIXED_T !== null) { ld.style.display = 'none'; render(seekBase); }
 else { ld.style.opacity = 0; setTimeout(() => (ld.style.display = 'none'), 900); requestAnimationFrame(frame); }
 window.__ready = true;
 addEventListener('resize', () => { if (!REELS) { renderer.setSize(W(), H()); } });
