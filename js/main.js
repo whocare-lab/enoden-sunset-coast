@@ -133,7 +133,7 @@ window.__enoden = {
 };
 
 // ---------------- 錄影音軌：依 t 逐步取樣狀態，產生事件表後離線合成（決定性） ----------------
-window.__reelsAudioWav = async (duration = 24) => {
+window.__reelsAudioWav = async (duration = 24, only = '') => {
   const ev = { sea: [], motor: [], bells: [], clacks: [] };
   const dt = 1 / 240, aspect = W() / H();
   let lastBell = null, lastIdx = null;
@@ -151,16 +151,16 @@ window.__reelsAudioWav = async (duration = 24) => {
       const near = shot.mode === 'window' ? 1 : Math.min(1, Math.max(0.1, 45 / Math.max(cam.pos.distanceTo(train.poses[0].pos), 6)));
       ev.motor.push({ t, f: 250 + speed * 30, g: train.hidden ? 0 : Math.min(1, speed / 12) * 0.05 * near });
     }
-    if (cs.warn) {
+    if (cs.warn && t >= 3) { // 0–3 秒只有背景音樂
       const k = Math.floor(tw / 0.42);
-      if (k !== lastBell) { lastBell = k; ev.bells.push({ t, g: bellGain(shot.mode, cam.pos.distanceTo(crossingPos), cs.fadeOut) }); }
+      if (k !== lastBell) { lastBell = k; ev.bells.push({ t, g: bellGain(shot.mode, cam.pos.distanceTo(crossingPos), cs.fadeOut) * Math.min(1, (t - 3) / 1) }); }
     }
     const idx = AXLES.map((o) => Math.floor((train.sF - o) / JOINT));
     const near = shot.mode === 'window' ? 1 : Math.min(1, Math.max(0.1, 45 / Math.max(cam.pos.distanceTo(train.poses[0].pos), 6)));
     if (lastIdx && !train.hidden && speed > 0.5) idx.forEach((v, i) => { if (v !== lastIdx[i]) ev.clacks.push({ t, g: near * Math.min(1, Math.max(0.25, speed / 10)) }); });
     lastIdx = idx;
   }
-  const [L, R] = await renderOffline(ev, duration);
+  const [L, R] = await renderOffline(ev, duration, 48000, only);
   // 16-bit PCM WAV → base64
   const n = L.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
   const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));

@@ -16,7 +16,7 @@ export function bell(ctx, dest, t, gain) {
     const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.3 * a * gain, t + 0.004);
+    g.gain.linearRampToValueAtTime(0.09 * a * gain, t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
     o.connect(g).connect(dest); o.start(t); o.stop(t + 0.4);
   }
@@ -27,11 +27,11 @@ export function clack(ctx, dest, noise, t, gain) {
   const s = ctx.createBufferSource(); s.buffer = noise;
   const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.9;
   const g = ctx.createGain();
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.4 * gain, t + 0.003); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.4 * gain, t + 0.003); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
   s.connect(bp).connect(g).connect(dest); s.start(t, (t * 7.3) % 1.5, 0.12);
   const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = 520;
   const g2 = ctx.createGain();
-  g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(0.25 * gain, t + 0.002); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(0.12 * gain, t + 0.002); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
   o.connect(g2).connect(dest); o.start(t); o.stop(t + 0.08);
 }
 
@@ -44,10 +44,11 @@ export function seaChain(ctx, dest, noise) {
   src.connect(hp).connect(lp).connect(g).connect(dest); src.start();
   return g;
 }
-export const seaLevel = (t, mode) => (mode === 'window' ? 0.5 : 1) * (0.12 + 0.18 * Math.pow(0.5 + 0.5 * Math.sin((t / 9) * Math.PI * 2), 2));
+export const seaLevel = (t, mode) => (mode === 'window' ? 0.5 : 1) * (0.06 + 0.09 * Math.pow(0.5 + 0.5 * Math.sin((t / 9) * Math.PI * 2), 2));
 
 // ---------------- 背景音樂（程式合成，24 秒一循環：80 BPM、8 小節、D 大調） ----------------
 const BEAT = 0.75, LOOP = 24;
+export const MUSIC_LEVEL = 2.6; // 背景音樂比警鈴、海浪大聲
 const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
 // 每 2 小節（6 秒）一個和弦：Dmaj7 → Bm7 → Gmaj7 → A(add9)
 const CHORDS = [
@@ -147,7 +148,7 @@ export class Sound {
       this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 2048; comp.connect(this.analyser);
       this.noise = makeNoise(ctx);
       this.seaGain = seaChain(ctx, this.master, this.noise);
-      this.musicGain = ctx.createGain(); this.musicGain.gain.value = 1; this.musicGain.connect(this.master);
+      this.musicGain = ctx.createGain(); this.musicGain.gain.value = MUSIC_LEVEL; this.musicGain.connect(this.master);
       this.music = musicBus(ctx, this.musicGain);
       this.musicT0 = ctx.currentTime + 0.3; this.musicUntil = 0;
       // 馬達聲：電車特有的「嗡」聲，用中頻
@@ -201,25 +202,28 @@ export class Sound {
 }
 
 // 錄影用：以 OfflineAudioContext 依事件表離線算出 24 秒音軌（決定性）
-export async function renderOffline(events, duration, sampleRate = 48000) {
+export async function renderOffline(events, duration, sampleRate = 48000, only = '') {
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * sampleRate), sampleRate);
   const master = ctx.createGain(); master.gain.value = 1.6;
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3;
   master.connect(comp).connect(ctx.destination);
   const noise = makeNoise(ctx);
   const sea = seaChain(ctx, master, noise);
-  for (const e of events.sea) sea.gain.setValueAtTime(e.g, e.t);
+  for (const e of events.sea) sea.gain.setValueAtTime(only === 'music' ? 0 : e.g, e.t);
   const motor = ctx.createOscillator(); motor.type = 'sawtooth';
   const mbp = ctx.createBiquadFilter(); mbp.type = 'bandpass'; mbp.frequency.value = 700; mbp.Q.value = 1.5;
   const mg = ctx.createGain(); mg.gain.value = 0;
   motor.connect(mbp).connect(mg).connect(master); motor.start();
-  for (const e of events.motor) { motor.frequency.setValueAtTime(e.f, e.t); mg.gain.setValueAtTime(e.g, e.t); }
+  for (const e of events.motor) { motor.frequency.setValueAtTime(e.f, e.t); mg.gain.setValueAtTime(only === 'music' ? 0 : e.g, e.t); }
   const mg2 = ctx.createGain(); mg2.connect(master);
-  mg2.gain.setValueAtTime(0, 0); mg2.gain.linearRampToValueAtTime(1, 0.8); mg2.gain.setValueAtTime(1, duration - 1.2); mg2.gain.linearRampToValueAtTime(0, duration);
+  const ML = only === 'sfx' ? 0 : MUSIC_LEVEL;
+  mg2.gain.setValueAtTime(0, 0); mg2.gain.linearRampToValueAtTime(ML, 0.8); mg2.gain.setValueAtTime(ML, duration - 1.2); mg2.gain.linearRampToValueAtTime(0, duration);
   const bus = musicBus(ctx, mg2);
   for (const n of musicNotes(0, duration)) playNote(ctx, bus.dry, bus.wet, n, n.t);
-  for (const e of events.bells) bell(ctx, master, e.t, e.g);
-  for (const e of events.clacks) clack(ctx, master, noise, e.t, e.g);
+  if (only !== 'music') {
+    for (const e of events.bells) bell(ctx, master, e.t, e.g);
+    for (const e of events.clacks) clack(ctx, master, noise, e.t, e.g);
+  }
   const buf = await ctx.startRendering();
   return [buf.getChannelData(0), buf.getChannelData(1)];
 }
