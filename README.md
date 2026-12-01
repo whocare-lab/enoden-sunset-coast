@@ -9,6 +9,7 @@
 |---|---|
 | ▶️ **互動 3D 網頁**（手機、電腦皆可；點畫面切換鏡頭，右下角開啟聲音） | **https://whocare-lab.github.io/enoden-sunset-coast/** |
 | 🎬 **24 秒直式短片**（含背景音樂與音效） | **https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-24s.mp4** |
+| 🎓 **3D 場景製作技巧講解影片**（橫式 3 分 22 秒，簡報＋旁白＋字幕；目前為 AI 試配音） | **https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-3d-tutorial.mp4** |
 | 📱 **直式短片腳本預覽**（即時算出的 24 秒直式畫面循環播放；`scripts/record.mjs` 也用這個模式逐格錄成 MP4） | https://whocare-lab.github.io/enoden-sunset-coast/?reels=1 |
 
 [![短片畫面：空拍、平交道、月台、車窗、側面跟拍](checks/stage5_video_frames.jpg)](https://whocare-lab.github.io/enoden-sunset-coast/output/enoden-24s.mp4)
