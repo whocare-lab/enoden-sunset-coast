@@ -107,7 +107,9 @@ export function makeSea() {
         vec3 water = mix(uDeep, uShallow, shore * 0.6) * (0.55 + 0.45 * max(N.y, 0.0));
         vec3 col = mix(water, sky, clamp(fres, 0.0, 1.0));
         // 夕陽反光帶：寬帶 + 近處閃爍
-        col += uSun * (pow(rs, 90.0) * 1.6 + pow(rs, 900.0) * 6.0 * near);
+        col += uSun * (pow(rs, 52.0) * 1.25 + pow(rs, 180.0) * (1.1+.85*sin(p.y*5.6+uTime)) + pow(rs, 900.0) * 6.0 * near);
+        float crest=sin(p.y*2.4+p.x*.58+uTime*1.7+sin(p.x*.7+uTime));
+        col+=vec3(.55,.46,.31)*smoothstep(.95,1.,crest)*smoothstep(.022,.078,g.y)*near;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
