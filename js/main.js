@@ -73,6 +73,21 @@ function render(t) {
   const sF = route.sAt(tw);
   train.update(sF);
   travel.value=sF;
+  if(!REELS && stationButtons.length){
+    // Each station is a node on a schematic, not a linear distance scale.
+    const index=route.stops.findIndex(stop=>sF<stop.s);
+    const segment=index<0?route.stops.length-1:Math.max(0,index-1);
+    const from=route.stops[segment],to=route.stops[segment+1];
+    const fraction=to?Math.max(0,Math.min(1,(sF-from.s)/(to.s-from.s))):0;
+    stationBar.style.setProperty('--distance',(segment+fraction)/(route.stops.length-1));
+    stationBar.classList.toggle('offroute',route.hiddenS(sF));
+    const stop=route.stops.findIndex(item=>Math.abs(item.s-sF)<1);
+    if(activeStop!==stop){
+      stationButtons[activeStop]?.removeAttribute('aria-current');
+      stationButtons[stop]?.setAttribute('aria-current','location');
+      activeStop=stop;
+    }
+  }
   sea.material.uniforms.uTime.value = tw;
   foam.material.uniforms.uTime.value = tw;
   const cs = crossing.update(tw);
@@ -125,7 +140,7 @@ function trainScreenBox() {
 const START_T = route.timeAtS(route.sAtX(330));
 let clockT0 = null, seekBase = FIXED_T ?? (REELS ? 0 : START_T), curT = seekBase;
 let reelsExternal = false; // 錄影腳本呼叫 seek 後，由外部逐格控制
-window.seek = (t) => { cancelAnimationFrame(frameId); reelsExternal = REELS; paused=true; play.textContent="播放"; reelsCap?.remove(); seekBase = t; clockT0 = null; curT = t; render(t); return t; };
+window.seek = (t) => { cancelAnimationFrame(frameId); reelsExternal = REELS; paused=true; if(sound.on) sound.ctx.suspend(); play.textContent="播放"; reelsCap?.remove(); seekBase = t; clockT0 = null; curT = t; render(t); return t; };
 window.__enoden = {
   route, train, camera, renderer, scene, render, traffic, crossing, director,
   debugInfo: () => ({
@@ -183,13 +198,28 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=reduced.matches || FIXED_T!==null, frameId, stillMode=null;
 const play=document.getElementById('play'), next=document.getElementById('next');
 next.hidden=!!FORCE_CAM;
+const stationBar=document.getElementById('stations');
+let activeStop=-1;
+const stationButtons=REELS?[]:route.stops.map(({st,i})=>{
+  const button=document.createElement('button');
+  button.textContent=st.ja;
+  button.title='前往 '+st.ja+' 並暫停';
+  button.onclick=()=>{
+    director.taps.length=0;
+    stillMode=FORCE_CAM || (st.id==='kokomae'?'platform':'side');
+    window.seek(route.T[i]+route.dwell[i]/2);
+
+  };
+  stationBar.append(button);
+  return button;
+});
 play.textContent=paused?'播放':'暫停';
 const sound = new Sound();
 const btn = document.getElementById('sound');
 btn.addEventListener('click', (e) => {
   e.stopPropagation();
   if (sound.on) { sound.stop(); btn.textContent = '開啟聲音'; }
-  else { sound.start(); btn.textContent = '關閉聲音'; }
+  else { sound.start(); if(paused) sound.ctx.suspend(); btn.textContent = '關閉聲音'; }
 });
 fpsEl.addEventListener('click', (e) => { e.stopPropagation(); fpsEl.classList.toggle('min'); });
 function switchView(){
@@ -204,6 +234,10 @@ function sync(){
   seekBase=curT;
   clockT0=prevTs=null;
   play.textContent=paused?'播放':'暫停';
+  if(sound.on){
+    if(paused || document.hidden) sound.ctx.suspend();
+    else sound.ctx.resume();
+  }
   if(!paused && !document.hidden && !reelsExternal){
     stillMode=null;
     frameId=requestAnimationFrame(REELS?reelsPreview:frame);
@@ -218,7 +252,7 @@ addEventListener('keydown',e=>{
   if(e.key===' ' || e.key==='ArrowRight') switchView();
 });
 document.addEventListener('visibilitychange',()=>{
-  if(sound.on) document.hidden?sound.ctx.suspend():sound.ctx.resume();
+
   sync();
 });
 reduced.addEventListener('change',()=>{paused=reduced.matches;sync()});

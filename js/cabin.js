@@ -4,6 +4,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // Use carriage coordinates for grain and stitching, track distance for passing shade.
 export const travel={value:0};
 const surfaces={
+  inSeal:`c=vec3(.105,.126,.13)+.11*pow(1.-abs(dot(n,eye)),2.);`,
+  inPanel:`c=vec3(.22,.34,.31)+.055*sin(p.y*5.)+.08*max(0.,r.y);`,
   inSeat:`
     vec2 weave=vec2(p.x,p.y+p.z)*310.;
     vec2 aa=1.-smoothstep(vec2(.8),vec2(3.),fwidth(weave));
@@ -21,6 +23,10 @@ const surfaces={
     float joint=step(.016,across)*step(.006,fract(p.x*.48+knot));
     c=vec3(.51,.32,.19)*(.73+.25*knot+.06*grain)*(.48+.52*joint);
     c+=vec3(.36,.22,.12)*pow(1.-abs(dot(eye,n)),2.);
+    // Broken reflection from the bank of windows in the floor varnish.
+    float panes=smoothstep(.05,.17,abs(fract((p.x-r.x*.58)/1.1)-.5));
+    float band=exp(-14.*pow(abs(p.z+.13+.055*sin(3.*p.x)),2.));
+    c+=vec3(.32,.19,.09)*band*panes*(.46+.33*sin((travel+p.x)*.65));
     c*=1.-.67*smoothstep(.34,.75,abs(p.z));`,
   inAlu:`
     float strip=pow(.5+.5*sin(13.*r.x+7.*r.y),9.);
@@ -31,7 +37,9 @@ const surfaces={
     float line=abs(r.y-.24+.05*r.x);
     float lamp=1.-smoothstep(.005,.032,line);
     c=mix(vec3(.42,.61,.66),vec3(1.,.88,.65),lamp);
-    alpha=.065+.22*lamp+.24*pow(1.-abs(dot(eye,n)),3.);`
+    float gleam=pow(max(0.,cos(8.*r.x+.08*travel+1.4*r.y)),24.);
+    c+=vec3(.5,.32,.16)*gleam;
+    alpha=.075+.16*gleam+.22*lamp+.24*pow(1.-abs(dot(eye,n)),3.);`
 };
 export function cabinMaterials(){
   return Object.fromEntries(Object.entries(surfaces).map(([name,body])=>[name,new THREE.ShaderMaterial({
@@ -57,7 +65,9 @@ export function cabinMaterials(){
         float x=p.x-.48*p.z+.32*p.y;
         float sash=smoothstep(.03,.12,abs(fract(x/1.1)-.5));
         float shade=smoothstep(.12,.33,abs(fract((travel+x)/13.)-.5));
-        float sun=sash*shade*smoothstep(3.0,4.1,p.y+1.5+p.z*.38);
+        float sun=sash*(.24+.76*shade)*smoothstep(2.47,3.8,p.y+1.5+p.z*.38);
+        float glint=exp(-36.*pow(abs(p.y-1.68),2.))*sash*shade;
+        c+=vec3(.16,.082,.033)*glint;
         c*=vec3(.69,.73,.80)+sun*vec3(.65,.44,.22);
         gl_FragColor=vec4(c,alpha);
       }`
@@ -74,4 +84,30 @@ export function bench(parts,a,b,side,z){
     back.rotateX(side*.09).translate(x,1.955,side*(z-.085));
     (parts.inSeat ||= []).push(pad,back);
   }
+}
+
+// Outside face only. Use the view vector to reflect the sunset above the sill.
+export function exteriorGlass(){
+  const material=new THREE.MeshBasicMaterial({toneMapped:false});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.travel=travel;
+    shader.vertexShader='varying vec2 pane; varying vec3 sight;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      pane=uv;
+      sight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;`);
+    shader.fragmentShader='varying vec2 pane; varying vec3 sight; uniform float travel;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 viewRay=normalize(sight);
+      float sky=smoothstep(-.06,.08,viewRay.y+.045*(pane.y-.5));
+      float edge=1.-abs(viewRay.z);
+      float sun=pow(max(0.,dot(viewRay,normalize(vec3(-.89,.13,-.45)))),20.);
+      float post=1.-smoothstep(.025,.105,abs(fract(viewRay.x*3.+travel*.024)-.5));
+      float divider=smoothstep(.007,.028,abs(pane.x-.5));
+      float lamp=smoothstep(.80,.84,pane.y)*(1.-smoothstep(.88,.92,pane.y));
+      vec3 reflection=mix(vec3(.034,.056,.071),vec3(.62,.37,.20),sky);
+      reflection+=sun*vec3(1.,.46,.13);
+      reflection*=1.-.32*post;
+      vec3 cabin=vec3(.65,.285,.071)*(.4+.6*pane.y)+lamp*vec3(.5,.39,.27);
+      outgoingLight=mix(cabin,reflection,.48+.48*edge)*(.27+.73*divider);
+      #include <opaque_fragment>`);
+  };
+  return material;
 }
