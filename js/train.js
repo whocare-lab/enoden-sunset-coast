@@ -1,4 +1,4 @@
-import { cabinMaterials, bench } from './cabin.js';
+import { cabinMaterials, bench, exteriorGlass } from './cabin.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RAIL_Y } from './config.js';
@@ -11,7 +11,7 @@ const MAT = {
   dark: new THREE.MeshLambertMaterial({ color: 0x262626 }),
   metal: new THREE.MeshLambertMaterial({ color: 0x55575a }),
   frame: new THREE.MeshLambertMaterial({ color: 0x3a3936 }),
-  window: new THREE.MeshBasicMaterial({ color: 0xf0b264, toneMapped: false }),
+  window: exteriorGlass(),
   cabglass: new THREE.MeshBasicMaterial({ color: 0x6a4c2e, toneMapped: false }),
   head: new THREE.MeshBasicMaterial({ color: 0xfff6dc, toneMapped: false }),
   tailOn: new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false }),
@@ -190,11 +190,30 @@ function makeCar({ front, rear, panto }) {
       for (const [ox, w] of sorted) { const a = ox - w / 2; if (a - prev > 0.01) box(I, 'inWall', a - prev, WIN_Y1 - WIN_Y0, 0.02, (a + prev) / 2, (WIN_Y0 + WIN_Y1) / 2, sz * zi); prev = ox + w / 2; }
       if (6.1 - prev > 0.01) box(I, 'inWall', 6.1 - prev, WIN_Y1 - WIN_Y0, 0.02, (6.1 + prev) / 2, (WIN_Y0 + WIN_Y1) / 2, sz * zi);
       for (const [ox, w] of OPEN) {
+        // Inset rubber seals and paired vertical jambs.
+        for(const edge of [-1,1]){
+          box(I,'inSeal',.029,.74,.035,ox+edge*(w/2-.014),2.62,sz*(zi-.012));
+          box(I,'inAlu',.023,.77,.047,ox+edge*(w/2+.013),2.62,sz*(zi-.019));
+        }
         face(I,'inGlass',w,.72,ox,2.62,sz*zi,-sz);
         box(I, 'inAlu', w + 0.06, 0.05, 0.06, ox, WIN_Y0, sz * (zi - 0.02));
         box(I, 'inAlu', w + 0.06, 0.035, 0.04, ox, WIN_Y1, sz * (zi - 0.02));
         box(I, 'inAlu', 0.03, 0.72, 0.04, ox, (WIN_Y0 + WIN_Y1) / 2, sz * (zi - 0.02));
       }
+      // Door leaves, bottom plates, upper tracks and recessed handles.
+      for(const door of DOORS){
+        for(const side of [-1,1]){
+          const x=door+side*.286;
+          box(I,'inPanel',.562,1.09,.023,x,1.691,sz*(zi-.024));
+          box(I,'inAlu',.562,.12,.03,x,1.213,sz*(zi-.038));
+          box(I,'inSeal',.042,.19,.04,x-side*.155,2.0,sz*(zi-.05));
+          cyl(I,'inAlu',.014,.145,x-side*.155,2.,sz*(zi-.078),'y');
+        }
+        for(const edge of [-1,0,1]) box(I,'inSeal',.018,1.87,.048,door+.576*edge,2.08,sz*(zi-.039));
+        box(I,'inAlu',1.21,.054,.072,door,3.022,sz*(zi-.035));
+      }
+      box(I,'inPanel',12.18,.095,.05,0,3.31,sz*(zi-.04));
+      box(I,'inAlu',12.18,.016,.055,0,3.26,sz*(zi-.04));
       // 長椅
       for (const [a, b] of [[-5.9, -3.6], [-2.2, 2.2], [3.6, 5.9]]) {
         const cx = (a + b) / 2, L = b - a;
@@ -216,6 +235,11 @@ function makeCar({ front, rear, panto }) {
     box(I, 'inFloor', 12.2, 0.04, 2.4, 0, 1.12, 0);
     box(I, 'inCeil', 12.2, 0.03, 2.4, 0, 3.47, 0);
     for (const z of [-0.45, 0.45]) box(I, 'inLight', 11.0, 0.03, 0.14, 0, 3.445, z);
+    // End door
+    box(I,'inSeal',.04,2.12,1.01,-6.10,2.2,0);
+    box(I,'inPanel',.05,2.075,.96,-6.08,2.2,0);
+    box(I,'inSeal',.055,.79,.74,-6.05,2.61,0);
+    box(I,'inAlu',.068,.034,.22,-6.02,2.03,.28);
     box(I, 'inWall', 0.03, 2.4, 2.4, -6.15, 2.3, 0);
     box(I, 'inWall', 0.03, 2.4, 2.4, 6.15, 2.3, 0);
     build(I, interior, { cast: false });

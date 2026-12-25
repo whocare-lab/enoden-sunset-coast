@@ -45,8 +45,8 @@ export function makeSky() {
         float h = d.y;
         vec3 col = hazeColor(d);
         col = mix(col, ${v3(0xe59f95)}, smoothstep(0.02, 0.16, h));
-        col = mix(col, ${v3(0x9a8cc4)}, smoothstep(0.12, 0.42, h));
-        col = mix(col, ${v3(0x5b5896)}, smoothstep(0.40, 1.0, h));
+        col = mix(col, ${v3(0x7599ae)}, smoothstep(0.12, 0.42, h));
+        col = mix(col, ${v3(0x325775)}, smoothstep(0.40, 1.0, h));
         float cs = dot(d, SUN_DIR);
         vec3 glow = ${v3(0xffc880)};
         col += glow * (pow(max(cs,0.0), 10.0) * 0.30 + pow(max(cs,0.0), 120.0) * 0.45);
@@ -59,7 +59,7 @@ export function makeSky() {
         col = mix(col, ccol, cl * 0.55);
         // 太陽本體
         float disc = smoothstep(0.99962, 0.99975, cs);
-        col = mix(col, ${v3(0xfff1cf)}, disc);
+        col = mix(min(col,vec3(1.,.85,.68)), ${v3(0xfff1cf)}, disc);
         col = mix(col, hazeColor(d), 1.0 - smoothstep(-0.02, 0.01, h)); // 地平線以下
         gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
       }`,
