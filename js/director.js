@@ -170,7 +170,7 @@ export class Director {
         // 車廂內（第一節），往海側（-z 區域）看，窗框入鏡
         const m = train.cars[0].matrix;
         const sway = Math.sin(t * 6.3) * 0.006 + Math.sin(t * 2.1) * 0.004;
-        const pos = v(1.0, 2.75 + sway, 1.0).applyMatrix4(m);
+        const pos = v(1.0, 2.68 + sway, .61).applyMatrix4(m);
         const look = v(-0.6, 2.2 + sway, -1.25).applyMatrix4(m);
         return { pos, look, fov: portrait ? 72 : 58, focus: c1.pos.clone().addScaledVector(south, 20), near: 0.05 };
       }

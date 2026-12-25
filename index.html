@@ -12,13 +12,22 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
-</head>
+<link rel="icon" href="data:,"></head>
 <body>
 <div id="app"></div>
 <div id="fade"></div>
 <div id="fps" title="點一下隱藏／顯示">-- fps</div>
-<button id="sound" type="button">🔇 點一下開啟聲音</button>
+<footer><a href="https://vocus.cc/user/@iiStone">作者：石頭哥｜方格子</a>
+<button id="play">暫停</button><button id="next">切換鏡頭</button>
+<button id="sound" type="button">開啟聲音</button></footer>
 <div id="loading">江之電・夕陽海岸線</div>
-<script type="module" src="js/main.js"></script>
+<script type="module">
+import('./js/main.js').catch(error=>{
+ console.warn(error);
+ document.querySelector('#loading').remove();
+ document.querySelector('#app').innerHTML='<video controls playsinline preload="none" poster="checks/stage4/window_iphone.jpg" src="output/enoden-24s.mp4"></video>';
+ document.querySelectorAll('button,#fps').forEach(e=>e.hidden=true);
+});
+</script>
 </body>
 </html>

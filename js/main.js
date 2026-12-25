@@ -1,3 +1,4 @@
+import { travel } from './cabin.js';
 import * as THREE from 'three';
 import { Route } from './route.js';
 import { makeSky, makeSea, makeTerrain, makeEnoshima, makeFuji, makeLights, FOG_NEAR, FOG_FAR } from './world.js';
@@ -71,6 +72,7 @@ function render(t) {
   const tw = director.worldT(t);              // 錄影模式：錄影時間 → 世界時間
   const sF = route.sAt(tw);
   train.update(sF);
+  travel.value=sF;
   sea.material.uniforms.uTime.value = tw;
   foam.material.uniforms.uTime.value = tw;
   const cs = crossing.update(tw);
@@ -80,7 +82,7 @@ function render(t) {
 
   const aspect = W() / H();
   let shot = director.shotAt(t);
-  if (FORCE_CAM) shot = { ...shot, mode: FORCE_CAM };
+  if (FORCE_CAM || stillMode) shot = { ...shot, mode: FORCE_CAM || stillMode };
   const cam = director.camera(shot, t, train, aspect, tw);
   train.setInterior(shot.mode === 'window');
   camera.position.copy(cam.pos); camera.lookAt(cam.look);
@@ -95,7 +97,7 @@ function render(t) {
   renderer.clear();
   renderer.render(scene, camera);
   const sceneTris = renderer.info.render.triangles, sceneCalls = renderer.info.render.calls;
-  const a = FORCE_CAM ? 0 : director.fadeAlpha(t);
+  const a = FORCE_CAM || (!REELS && paused) ? 0 : director.fadeAlpha(t);
   if (a > 0.001) { fadeMat.opacity = a; renderer.render(fadeScene, fadeCam); }
   lastShot = shot; lastCam = cam; stats.tris = sceneTris; stats.calls = sceneCalls;
   return { shot, cs, tw };
@@ -123,7 +125,7 @@ function trainScreenBox() {
 const START_T = route.timeAtS(route.sAtX(330));
 let clockT0 = null, seekBase = FIXED_T ?? (REELS ? 0 : START_T), curT = seekBase;
 let reelsExternal = false; // 錄影腳本呼叫 seek 後，由外部逐格控制
-window.seek = (t) => { reelsExternal = true; reelsCap?.remove(); seekBase = t; clockT0 = null; curT = t; render(t); return t; };
+window.seek = (t) => { cancelAnimationFrame(frameId); reelsExternal = REELS; paused=true; play.textContent="播放"; reelsCap?.remove(); seekBase = t; clockT0 = null; curT = t; render(t); return t; };
 window.__enoden = {
   route, train, camera, renderer, scene, render, traffic, crossing, director,
   debugInfo: () => ({
@@ -175,16 +177,51 @@ window.__reelsAudioWav = async (duration = 24, only = '') => {
 
 // ---------------- UI：fps、聲音、點擊切換鏡頭 ----------------
 const fpsEl = document.getElementById('fps');
+const debug=Q.get('debug')==='1';
+fpsEl.hidden=!debug;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let paused=reduced.matches || FIXED_T!==null, frameId, stillMode=null;
+const play=document.getElementById('play'), next=document.getElementById('next');
+next.hidden=!!FORCE_CAM;
+play.textContent=paused?'播放':'暫停';
 const sound = new Sound();
 const btn = document.getElementById('sound');
 btn.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (sound.on) { sound.stop(); btn.textContent = '🔇 點一下開啟聲音'; }
-  else { sound.start(); btn.textContent = '🔊 聲音開啟中'; }
+  if (sound.on) { sound.stop(); btn.textContent = '開啟聲音'; }
+  else { sound.start(); btn.textContent = '關閉聲音'; }
 });
 fpsEl.addEventListener('click', (e) => { e.stopPropagation(); fpsEl.classList.toggle('min'); });
-addEventListener('keydown', (e) => { if (e.key === 'f') fpsEl.classList.toggle('min'); if (e.key === ' ' || e.key === 'ArrowRight') director.tap(curT); });
-renderer.domElement.addEventListener('click', () => { if (!REELS) director.tap(curT); });
+function switchView(){
+  if(REELS || FORCE_CAM) return;
+  if(paused){
+    stillMode=MODES[(MODES.indexOf(lastShot.mode)+1)%MODES.length];
+    render(curT);
+  } else director.tap(curT);
+}
+function sync(){
+  cancelAnimationFrame(frameId);
+  seekBase=curT;
+  clockT0=prevTs=null;
+  play.textContent=paused?'播放':'暫停';
+  if(!paused && !document.hidden && !reelsExternal){
+    stillMode=null;
+    frameId=requestAnimationFrame(REELS?reelsPreview:frame);
+  }
+}
+play.onclick=()=>{paused=!paused;sync()};
+next.onclick=switchView;
+renderer.domElement.addEventListener('click',switchView);
+addEventListener('keydown',e=>{
+  if(e.target.closest('button,a')) return;
+  if(debug && e.key==='f') fpsEl.classList.toggle('min');
+  if(e.key===' ' || e.key==='ArrowRight') switchView();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(sound.on) document.hidden?sound.ctx.suspend():sound.ctx.resume();
+  sync();
+});
+reduced.addEventListener('change',()=>{paused=reduced.matches;sync()});
 
 // 效能監測與自動降級：連續 3 秒低於 30 fps → 關閉陰影、降低 pixelRatio
 const perf = { frames: 0, acc: 0, fps: 60, lowFor: 0, level: 0 };
@@ -206,7 +243,7 @@ function updatePerf(dt) {
     perf.fps = perf.frames / perf.acc;
     if (!NO_AUTO && perf.level < 2) { perf.lowFor = perf.fps < 30 ? perf.lowFor + perf.acc : 0; if (perf.lowFor >= 3) degrade(); }
     const info = { triangles: stats.tris, calls: stats.calls };
-    fpsEl.innerHTML = `${perf.fps.toFixed(0)} fps<span> · ${(info.triangles / 1000).toFixed(0)}k tris · ${info.calls} calls · DPR ${renderer.getPixelRatio().toFixed(2)}${perf.level ? ' · 降級' + perf.level : ''}\n${MODE_LABEL[lastShot?.mode] || ''}</span>`;
+    if(debug) fpsEl.innerHTML = `${perf.fps.toFixed(0)} fps<span> · ${(info.triangles / 1000).toFixed(0)}k tris · ${info.calls} calls · DPR ${renderer.getPixelRatio().toFixed(2)}${perf.level ? ' · 降級' + perf.level : ''}\n${MODE_LABEL[lastShot?.mode] || ''}</span>`;
     perf.frames = 0; perf.acc = 0;
   }
 }
@@ -221,7 +258,7 @@ function frame(ts) {
   if (prevTs !== null) updatePerf((ts - prevTs) / 1000);
   prevTs = ts;
   sound.update({ t: r.tw, camPos: camera.position, crossingPos, crossingState: r.cs, train, speed: route.speedAt(r.tw), mode: r.shot.mode });
-  requestAnimationFrame(frame);
+  frameId=requestAnimationFrame(frame);
 }
 
 // 錄影模式在一般瀏覽器開啟時：直式畫面等比縮放置中，並循環預覽 24 秒腳本
@@ -236,10 +273,10 @@ function fitReels() {
 function reelsPreview(ts) {
   if (reelsExternal) return;
   if (clockT0 === null) clockT0 = ts;
-  const t = ((ts - clockT0) / 1000) % 24;
+  const t = (seekBase+(ts - clockT0) / 1000) % 24;
   curT = t; render(t);
   if (reelsCap) reelsCap.textContent = `24 秒直式短片腳本・循環預覽　0:${String(Math.floor(t)).padStart(2, '0')} / 0:24`;
-  requestAnimationFrame(reelsPreview);
+  frameId=requestAnimationFrame(reelsPreview);
 }
 
 const ld = document.getElementById('loading');
@@ -247,8 +284,8 @@ if (REELS && FIXED_T === null) {
   ld.style.display = 'none';
   reelsCap = document.createElement('div'); reelsCap.id = 'reelscap'; document.body.appendChild(reelsCap);
   fitReels(); addEventListener('resize', fitReels);
-  render(0); requestAnimationFrame(reelsPreview);
+  render(0); sync();
 } else if (REELS || FIXED_T !== null) { ld.style.display = 'none'; render(seekBase); }
-else { ld.style.opacity = 0; setTimeout(() => (ld.style.display = 'none'), 900); requestAnimationFrame(frame); }
+else { ld.style.opacity = 0; setTimeout(() => (ld.style.display = 'none'), 900); render(curT); sync(); }
 window.__ready = true;
-addEventListener('resize', () => { if (!REELS) { renderer.setSize(W(), H()); } });
+addEventListener('resize', () => { if (!REELS) { renderer.setSize(W(), H()); if(paused) render(curT); } });

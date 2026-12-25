@@ -1,3 +1,4 @@
+import { cabinMaterials, bench } from './cabin.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RAIL_Y } from './config.js';
@@ -16,15 +17,10 @@ const MAT = {
   tailOn: new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false }),
   off: new THREE.MeshBasicMaterial({ color: 0x5a4a44 }),
   // 車廂內裝（自發光，供車窗視角）
-  inWall: new THREE.MeshBasicMaterial({ color: 0xcfc0a0 }),
   inCeil: new THREE.MeshBasicMaterial({ color: 0xe9dcc0 }),
   inLight: new THREE.MeshBasicMaterial({ color: 0xfff3d8 }),
-  inFloor: new THREE.MeshBasicMaterial({ color: 0x5e5246 }),
-  inSeat: new THREE.MeshBasicMaterial({ color: 0xb8504a }),      // 椅墊上面（受頂燈照亮，較亮）
-  inSeatBack: new THREE.MeshBasicMaterial({ color: 0x8e3a36 }),  // 椅背
-  inSeatDark: new THREE.MeshBasicMaterial({ color: 0x4e1f1d }),  // 椅墊前緣、接縫
-  inSeatBase: new THREE.MeshBasicMaterial({ color: 0x9a948a }),  // 椅下不鏽鋼護板
-  inAlu: new THREE.MeshBasicMaterial({ color: 0x9c9a93 }),
+  inSeatBase: new THREE.MeshPhongMaterial({color:0x837568,shininess:36}),
+  ...cabinMaterials(),
 };
 
 // 車窗與車門窗開口（x 中心, 寬）：車身外板與內裝共用，確保對位
@@ -194,6 +190,7 @@ function makeCar({ front, rear, panto }) {
       for (const [ox, w] of sorted) { const a = ox - w / 2; if (a - prev > 0.01) box(I, 'inWall', a - prev, WIN_Y1 - WIN_Y0, 0.02, (a + prev) / 2, (WIN_Y0 + WIN_Y1) / 2, sz * zi); prev = ox + w / 2; }
       if (6.1 - prev > 0.01) box(I, 'inWall', 6.1 - prev, WIN_Y1 - WIN_Y0, 0.02, (6.1 + prev) / 2, (WIN_Y0 + WIN_Y1) / 2, sz * zi);
       for (const [ox, w] of OPEN) {
+        face(I,'inGlass',w,.72,ox,2.62,sz*zi,-sz);
         box(I, 'inAlu', w + 0.06, 0.05, 0.06, ox, WIN_Y0, sz * (zi - 0.02));
         box(I, 'inAlu', w + 0.06, 0.035, 0.04, ox, WIN_Y1, sz * (zi - 0.02));
         box(I, 'inAlu', 0.03, 0.72, 0.04, ox, (WIN_Y0 + WIN_Y1) / 2, sz * (zi - 0.02));
@@ -202,19 +199,19 @@ function makeCar({ front, rear, panto }) {
       for (const [a, b] of [[-5.9, -3.6], [-2.2, 2.2], [3.6, 5.9]]) {
         const cx = (a + b) / 2, L = b - a;
         box(I, 'inSeatBase', L, 0.42, 0.04, cx, 1.33, sz * (zi - 0.5));          // 椅下護板
-        box(I, 'inSeatDark', L, 0.12, 0.5, cx, 1.6, sz * (zi - 0.28));           // 椅墊前緣（暗）
-        box(I, 'inSeat', L - 0.02, 0.02, 0.48, cx, 1.67, sz * (zi - 0.28));      // 椅墊上面（亮）
-        box(I, 'inSeatBack', L, 0.5, 0.09, cx, 1.95, sz * (zi - 0.07));          // 椅背
-        box(I, 'inSeatDark', L, 0.04, 0.12, cx, 2.21, sz * (zi - 0.07));         // 椅背上緣
-        for (let x = a + 0.55; x < b - 0.2; x += 0.55) box(I, 'inSeatDark', 0.015, 0.46, 0.1, x, 1.95, sz * (zi - 0.075)); // 每人座位接縫
-        for (const ex of [a, b]) {                                                 // 座位兩端：扶手與立柱
-          box(I, 'inAlu', 0.04, 2.3, 0.04, ex, 2.3, sz * (zi - 0.52));
-          box(I, 'inAlu', 0.04, 0.04, 0.45, ex, 1.92, sz * (zi - 0.3));
+        bench(I,a,b,sz,zi);
+        for(const ex of [a,b]){
+          cyl(I,'inAlu',.022,2.3,ex,2.3,sz*(zi-.52),'y',20);
+          cyl(I,'inAlu',.021,.45,ex,1.92,sz*(zi-.3));
         }
       }
-      // 吊環橫桿
-      box(I, 'inAlu', 11.6, 0.03, 0.03, 0, 3.18, sz * 0.72);
-      for (let x = -5.2; x <= 5.2; x += 0.8) box(I, 'inAlu', 0.03, 0.22, 0.03, x, 3.06, sz * 0.72);
+      cyl(I,'inAlu',.018,11.6,0,3.18,sz*.72,'x');
+      for(let x=-5.2;x<=5.2;x+=.8){
+        box(I,'inAlu',.026,.16,.014,x,3.1,sz*.72);
+        const ring=new THREE.TorusGeometry(.068,.012,8,24);
+        ring.translate(x,2.956,sz*.72);
+        I.inAlu.push(ring);
+      }
     }
     box(I, 'inFloor', 12.2, 0.04, 2.4, 0, 1.12, 0);
     box(I, 'inCeil', 12.2, 0.03, 2.4, 0, 3.47, 0);
